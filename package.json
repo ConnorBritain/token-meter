@@ -1,0 +1,8 @@
+{
+  "name": "token-meter",
+  "private": true,
+  "type": "module",
+  "description": "Token Meter: the token reporter for the AI Workflow Builders build room.",
+  "license": "MIT",
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

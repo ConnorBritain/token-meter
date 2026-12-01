@@ -1,0 +1,48 @@
+{
+  "name": "token-meter",
+  "displayName": "Token Meter",
+  "version": "0.1.0",
+  "description": "Sends your Claude Code token counts to the AI Workflow Builders build room. Counts only: no prompts, code or file paths.",
+  "author": { "name": "Connor England" },
+  "homepage": "https://aiworkflowbuilders.live/about",
+  "license": "MIT",
+  "keywords": ["tokens", "community"],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Room key",
+      "description": "Make it on aiworkflowbuilders.live: Me, then Connect your agent. It starts with awb_.",
+      "sensitive": true,
+      "required": true
+    },
+    "endpoint": {
+      "type": "string",
+      "title": "Room address",
+      "description": "Leave this as it is.",
+      "default": "https://aiworkflowbuilders.live"
+    }
+  },
+  "commands": {
+    "preview": {
+      "description": "Show the exact report that would go to the build room. Sends nothing.",
+      "content": "Run this one command with the Bash tool and show its output to the user word for word. Do not add or remove anything.\n\n```bash\nCLAUDE_PLUGIN_DATA=\"${CLAUDE_PLUGIN_DATA}\" node \"${CLAUDE_PLUGIN_ROOT}/scripts/report.mjs\" --preview\n```"
+    },
+    "status": {
+      "description": "Say if reports to the build room go out, and when the last one went.",
+      "content": "Run this one command with the Bash tool and show its output to the user word for word.\n\n```bash\nCLAUDE_PLUGIN_DATA=\"${CLAUDE_PLUGIN_DATA}\" node \"${CLAUDE_PLUGIN_ROOT}/scripts/report.mjs\" --status\n```"
+    },
+    "pause": {
+      "description": "Stop reports to the build room from this computer.",
+      "content": "Run this one command with the Bash tool and show its output to the user word for word.\n\n```bash\nCLAUDE_PLUGIN_DATA=\"${CLAUDE_PLUGIN_DATA}\" node \"${CLAUDE_PLUGIN_ROOT}/scripts/report.mjs\" --pause\n```"
+    },
+    "resume": {
+      "description": "Start reports to the build room again.",
+      "content": "Run this one command with the Bash tool and show its output to the user word for word.\n\n```bash\nCLAUDE_PLUGIN_DATA=\"${CLAUDE_PLUGIN_DATA}\" node \"${CLAUDE_PLUGIN_ROOT}/scripts/report.mjs\" --resume\n```"
+    },
+    "project": {
+      "description": "Name this folder's project for the build room, or turn reports off for this folder.",
+      "argumentHint": "<name | off>",
+      "content": "The user wants to set the build-room project for the current folder to: $ARGUMENTS\n\nWrite a file named `.awb-project` at the root of the current project. Its only content is that one line of text (a project name, or the word `off`). If the user gave nothing, ask for a name. Then tell the user in one short sentence what the file now says. The name is private: other people see it only if the user makes the project public on the build room's Me screen."
+    }
+  }
+}
