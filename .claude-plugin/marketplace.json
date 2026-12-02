@@ -1,10 +1,10 @@
 {
-  "name": "token-meter",
+  "name": "pattern-engine",
   "owner": {
-    "name": "Connor England"
+    "name": "Pattern Engine"
   },
   "metadata": {
-    "description": "The token reporter for the AI Workflow Builders build room."
+    "description": "Claude Code plug-ins from Pattern Engine."
   },
   "plugins": [
     {

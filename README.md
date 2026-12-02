@@ -45,8 +45,8 @@ The room refuses a report that holds any other field. Run `/token-meter:preview`
 1. In the build room, open **Me**, then **Connect your agent**. Pick "Claude Code", name your device, and press **Make key**.
 2. Paste these two lines into Claude Code, one at a time:
    ```
-   /plugin marketplace add ConnorBritain/token-meter
-   /plugin install token-meter@token-meter
+   /plugin marketplace add Pattern-Engine/token-meter
+   /plugin install token-meter@pattern-engine
    ```
 3. When Claude Code asks for the "Room key", paste the key.
 4. Ask Claude: "What is the build room status?" It answers with the room's counts.
@@ -58,7 +58,7 @@ The page says "Connected" when the first report arrives. Claude Code's documents
 Not tested yet. Claude Code's documents (read 1 December 2026) say that a cloud session does not load plug-ins that you installed on a computer, and it has no settings dialog for the key. The meter reads the key from `AWB_API_KEY`. The build-room tools take the key from the plug-in's settings, and Claude Code's documents do not say if that works in a cloud session (read 2 December 2026), so the tools may not work there.
 
 1. In the build room, make a key with the agent "Claude Code in the cloud".
-2. Add the plug-in to your Claude account at claude.ai/customize/plugins, from the marketplace `ConnorBritain/token-meter`.
+2. Add the plug-in to your Claude account at claude.ai/customize/plugins, from the marketplace `Pattern-Engine/token-meter`.
 3. In the settings of your cloud environment, add the variable `AWB_API_KEY` with the key. Anyone who uses that environment can read it.
 
 ## What the plug-in holds
