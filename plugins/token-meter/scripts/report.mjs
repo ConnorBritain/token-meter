@@ -12,10 +12,11 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildReport, code, emptyState, findProject, readChunk } from './lib.mjs';
+import { buildReport, code, emptyState, findProject, readChunk, surfaceOf } from './lib.mjs';
 
 const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(os.homedir(), '.claude', 'plugins', 'data', 'token-meter');
-const KEY = process.env.CLAUDE_PLUGIN_OPTION_API_KEY || '';
+// The key from the plug-in's settings. A cloud session has no settings dialog, so it can come from AWB_API_KEY there.
+const KEY = process.env.CLAUDE_PLUGIN_OPTION_API_KEY || process.env.AWB_API_KEY || '';
 const ENDPOINT = (process.env.CLAUDE_PLUGIN_OPTION_ENDPOINT || 'https://aiworkflowbuilders.live').replace(/\/+$/, '');
 const MIN_GAP_MS = 3000;
 const MAX_READ = 32 * 1024 * 1024;
@@ -107,7 +108,7 @@ function prepare(hook) {
   const state = readJson(stateFile, emptyState());
   for (const name of transcripts(hook.transcript_path)) readNew(state, name);
   const project = findProject(hook.cwd || process.cwd(), tools);
-  const report = project.off ? null : buildReport({ secret: secret(), sessionId: hook.session_id, project, totals: state.totals });
+  const report = project.off ? null : buildReport({ secret: secret(), sessionId: hook.session_id, project, totals: state.totals, surface: surfaceOf(process.env) });
   return { state, stateFile, report };
 }
 

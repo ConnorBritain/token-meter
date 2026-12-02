@@ -2,7 +2,7 @@
 
 A small program on your computer. It sends your token counts to the build room at `aiworkflowbuilders.live`, so the board runs by itself. Nobody types a number.
 
-This repository is public so that any member can read exactly what the reporter sends.
+This is a public repository, so that any member can read exactly what it sends. The source lives in the private app repository, in `reporter/`; this repository is a copy of that folder.
 
 ## What it sends
 
@@ -11,13 +11,14 @@ One report, after each tool call and at the end of each turn:
 ```json
 {
   "source": "claude-code",
-  "client_version": "0.1.0",
+  "client_version": "0.2.0",
+  "surface": "local",
   "events": [
     {
       "kind": "counter",
       "session": "mcciTdXkuHDNhKQYB9s1ozo4",
       "model": "claude-fable-5-2",
-      "project": "tabula-sites",
+      "project": "my-app",
       "source_key": "3ClqrOzBih3dTnUV6oiWeVHM",
       "input": 490,
       "output": 445348,
@@ -30,6 +31,7 @@ One report, after each tool call and at the end of each turn:
 
 - The four numbers are running totals for the session. The room counts only the growth.
 - `project` is the name of your repository or folder. It is private: only you see it, on the room's Me screen. Other people see "Private project" until you give the project a public name there and turn its public switch on.
+- `surface` says where the session runs: `local` (your computer), `remote_control` (a local session with Remote Control connected, which may be your phone or a different computer), or `cloud` (claude.ai/code, also when started from the Claude phone app). It comes from variables that Claude Code sets.
 - `session` and `source_key` are short codes. They are made with a secret that stays on your computer, so the room cannot work out your session id or your folder path.
 
 ## What it never sends
@@ -41,14 +43,31 @@ The room refuses a report that holds any other field. Run `/token-meter:preview`
 ## Set-up (Claude Code)
 
 1. In the build room, open **Me**, then **Connect your agent**. Pick "Claude Code", name your device, and press **Make key**.
-2. Paste the install line from that page into Claude Code:
-
-   ```text
-   /plugin install token-meter --marketplace ConnorBritain/token-meter
+2. Paste these two lines into Claude Code, one at a time:
+   ```
+   /plugin marketplace add ConnorBritain/token-meter
+   /plugin install token-meter@token-meter
    ```
 3. When Claude Code asks for the "Room key", paste the key.
+4. Ask Claude: "What is the build room status?" It answers with the room's counts.
 
 The page says "Connected" when the first report arrives. Claude Code's documents say that a value like this key is kept in your computer's secure store, so you do this one time and it still works after a restart. This was not checked on every kind of Claude Code install.
+
+## Set-up (Claude Code in the cloud)
+
+Not tested yet. Claude Code's documents (read 1 December 2026) say that a cloud session does not load plug-ins that you installed on a computer, and it has no settings dialog for the key. The meter reads the key from `AWB_API_KEY`. The build-room tools take the key from the plug-in's settings, and Claude Code's documents do not say if that works in a cloud session (read 2 December 2026), so the tools may not work there.
+
+1. In the build room, make a key with the agent "Claude Code in the cloud".
+2. Add the plug-in to your Claude account at claude.ai/customize/plugins, from the marketplace `ConnorBritain/token-meter`.
+3. In the settings of your cloud environment, add the variable `AWB_API_KEY` with the key. Anyone who uses that environment can read it.
+
+## What the plug-in holds
+
+| Part | What it does |
+|---|---|
+| The meter (hooks) | Sends exact token counts after each reply. Counts only. |
+| The `build-room` tools (an MCP connector at `/mcp`) | Let Claude see your projects and shipped things, mark a thing as shipped, change a name, blurb or link, and take back its last change for 24 hours. They use the same key. |
+| The `build-room` skill | Tells Claude when to use the tools: it asks "mark this shipped?" when a pull request merges or a release goes out, and it never makes a thing public. You do that on the Me screen. |
 
 ## Commands
 
@@ -87,4 +106,4 @@ The reporter never stops or slows your agent. With no network, a wrong key or an
 
 ## Tests
 
-`npm test` runs the tests in `test/`: the counting rules, and the real hook file against a small local server. `claude plugin validate plugins/token-meter` checks the plug-in files.
+`npm test` runs the tests in the `test` folder: the counting rules, and the real hook file against a small local server. `claude plugin validate plugins/token-meter` checks the plug-in files.

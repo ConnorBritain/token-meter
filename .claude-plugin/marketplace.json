@@ -1,12 +1,16 @@
 {
   "name": "token-meter",
-  "owner": { "name": "Connor England" },
-  "metadata": { "description": "The token reporter for the AI Workflow Builders build room." },
+  "owner": {
+    "name": "Connor England"
+  },
+  "metadata": {
+    "description": "The token reporter for the AI Workflow Builders build room."
+  },
   "plugins": [
     {
       "name": "token-meter",
       "source": "./plugins/token-meter",
-      "description": "Sends your Claude Code token counts to the AI Workflow Builders build room. Counts only: no prompts, code or file paths."
+      "description": "Connects Claude Code to the AI Workflow Builders build room: exact token counts, and tools to keep your projects and shipped things current. Counts only: no prompts, code or file paths."
     }
   ]
 }

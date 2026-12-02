@@ -3,7 +3,7 @@
 import { createHmac } from 'node:crypto';
 import path from 'node:path';
 
-export const CLIENT_VERSION = '0.1.0';
+export const CLIENT_VERSION = '0.3.0';
 export const SOURCE = 'claude-code';
 
 const zero = () => ({ input: 0, output: 0, cache_write: 0, cache_read: 0 });
@@ -87,7 +87,7 @@ export function findProject(folder, tools) {
   }
   const common = tools.gitCommonDir(folder);
   if (common) {
-    // "/code/tabula/.git" names the repository "tabula". A bare repository "/srv/tabula.git" also gives "tabula".
+    // "/code/my-app/.git" names the repository "my-app". A bare repository "/srv/my-app.git" also gives "my-app".
     const root = path.basename(common) === '.git' ? path.dirname(common) : common.replace(/\.git$/, '');
     return { off: false, label: path.basename(root).slice(0, 60) || 'project', place: `git:${common}` };
   }
@@ -95,10 +95,20 @@ export function findProject(folder, tools) {
   return { off: false, label: path.basename(resolved).slice(0, 60) || 'project', place: `folder:${resolved}` };
 }
 
+// Where this session runs, from variables that Claude Code sets (code.claude.com/docs, read 1 December 2026):
+// CLAUDE_CODE_REMOTE is "true" in a cloud session (claude.ai/code, also when started from the mobile app);
+// CLAUDE_CODE_BRIDGE_SESSION_ID is set when a local session has Remote Control connected.
+// Remote Control can be driven from a phone or from a different computer; nothing here can tell which.
+export function surfaceOf(env) {
+  if (env.CLAUDE_CODE_REMOTE === 'true') return 'cloud';
+  if (env.CLAUDE_CODE_BRIDGE_SESSION_ID) return 'remote_control';
+  return 'local';
+}
+
 // Build the report. This is the only place that decides what leaves the computer.
-// It holds counts, a model name, the private project name, and two short codes. Nothing else:
+// It holds counts, a model name, the private project name, two short codes, and where the session runs. Nothing else:
 // no prompt, no reply, no file path, no folder, no repository address, no branch, no email.
-export function buildReport({ secret, sessionId, project, totals }) {
+export function buildReport({ secret, sessionId, project, totals, surface = 'local' }) {
   const events = Object.entries(totals)
     .filter(([, counts]) => counts.input + counts.output + counts.cache_write + counts.cache_read > 0)
     .map(([model, counts]) => ({
@@ -112,5 +122,5 @@ export function buildReport({ secret, sessionId, project, totals }) {
       cache_write: counts.cache_write,
       cache_read: counts.cache_read,
     }));
-  return events.length > 0 ? { source: SOURCE, client_version: CLIENT_VERSION, events } : null;
+  return events.length > 0 ? { source: SOURCE, client_version: CLIENT_VERSION, surface, events } : null;
 }

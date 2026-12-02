@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "build-room": {
+      "type": "http",
+      "url": "${user_config.endpoint}/mcp",
+      "headers": { "x-api-key": "${user_config.api_key}" }
+    }
+  }
+}

@@ -1,17 +1,22 @@
 {
   "name": "token-meter",
   "displayName": "Token Meter",
-  "version": "0.1.0",
-  "description": "Sends your Claude Code token counts to the AI Workflow Builders build room. Counts only: no prompts, code or file paths.",
-  "author": { "name": "Connor England" },
+  "version": "0.3.0",
+  "description": "Connects Claude Code to the AI Workflow Builders build room: exact token counts, and tools to keep your projects and shipped things current. Counts only: no prompts, code or file paths.",
+  "author": {
+    "name": "Connor England"
+  },
   "homepage": "https://aiworkflowbuilders.live/about",
   "license": "MIT",
-  "keywords": ["tokens", "community"],
+  "keywords": [
+    "tokens",
+    "community"
+  ],
   "userConfig": {
     "api_key": {
       "type": "string",
       "title": "Room key",
-      "description": "Make it on aiworkflowbuilders.live: Me, then Connect your agent. It starts with awb_.",
+      "description": "Make it on aiworkflowbuilders.live: Me, then Connect your agent. It starts with awb_. The meter and the build-room tools both use it.",
       "sensitive": true,
       "required": true
     },

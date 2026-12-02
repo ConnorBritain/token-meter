@@ -48,10 +48,10 @@ const line = (id, output) =>
 const transcript = () => path.join(folder, 'session-1.jsonl');
 
 // Run the reporter the way a hook does: details on standard input, settings in the environment.
-function run({ event = 'Stop', key = 'awb_testkey0_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', args = [], url = endpoint, input } = {}) {
+function run({ event = 'Stop', key = 'awb_testkey0_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', args = [], url = endpoint, input, extraEnv = {} } = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [SCRIPT, ...args], {
-      env: { PATH: process.env.PATH, CLAUDE_PLUGIN_DATA: path.join(folder, 'data'), CLAUDE_PLUGIN_OPTION_API_KEY: key, CLAUDE_PLUGIN_OPTION_ENDPOINT: url },
+      env: { PATH: process.env.PATH, CLAUDE_PLUGIN_DATA: path.join(folder, 'data'), CLAUDE_PLUGIN_OPTION_API_KEY: key, CLAUDE_PLUGIN_OPTION_ENDPOINT: url, ...extraEnv },
     });
     let out = '';
     let err = '';
@@ -150,4 +150,14 @@ test('the tokens of sub-agents are in the same report as their session', async (
   await run();
   assert.equal(received[0].body.events[0].output, 150);
   assert.equal(received[0].body.events.length, 1, 'one session, one model, one event');
+});
+
+// WHY: a cloud session has no settings dialog, so its key comes from AWB_API_KEY. If that path fails, cloud tokens never reach the room; if the surface is lost, they count as desk work.
+test('in a cloud session the key comes from AWB_API_KEY and the report says cloud', async () => {
+  fs.writeFileSync(transcript(), line('a', 10));
+  const result = await run({ key: '', extraEnv: { AWB_API_KEY: 'awb_cloudkey_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', CLAUDE_CODE_REMOTE: 'true' } });
+  assert.equal(result.code, 0);
+  assert.equal(received.length, 1);
+  assert.match(received[0].key, /^Bearer awb_cloudkey_/);
+  assert.equal(received[0].body.surface, 'cloud');
 });

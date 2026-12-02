@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { buildReport, CLIENT_VERSION, emptyState, findProject, readChunk } from '../plugins/token-meter/scripts/lib.mjs';
+import { buildReport, CLIENT_VERSION, emptyState, findProject, readChunk, surfaceOf } from '../plugins/token-meter/scripts/lib.mjs';
 
 // One line of a Claude Code transcript, in the shape seen on a real computer on 1 Dec 2026.
 const reply = (id, usage, extra = {}) =>
@@ -80,7 +80,7 @@ test('a report holds counts and names only, from a transcript that is full of pr
   for (const secret of ['SECRET', 'hunter2', 'merger', '/Users', 'clients', '.git', 'feature/', 'session-1', 'uuid-', 'msg-', 'req-']) {
     assert.ok(!sent.includes(secret), `the report must not hold "${secret}"`);
   }
-  assert.deepEqual(Object.keys(report), ['source', 'client_version', 'events']);
+  assert.deepEqual(Object.keys(report), ['source', 'client_version', 'surface', 'events']);
   assert.deepEqual(Object.keys(report.events[0]), [
     'kind', 'session', 'model', 'project', 'source_key', 'input', 'output', 'cache_write', 'cache_read',
   ]);
@@ -92,7 +92,7 @@ test('a report holds counts and names only, from a transcript that is full of pr
 test('the version in the report is the version of the plug-in', () => {
   const manifest = JSON.parse(fs.readFileSync(new URL('../plugins/token-meter/.claude-plugin/plugin.json', import.meta.url), 'utf8'));
   assert.equal(CLIENT_VERSION, manifest.version);
-  assert.equal(buildReport({ secret: 's', sessionId: 'x', project: findProject('/code/tabula', noTools), totals: {} }), null, 'nothing to send gives no report');
+  assert.equal(buildReport({ secret: 's', sessionId: 'x', project: findProject('/code/my-app', noTools), totals: {} }), null, 'nothing to send gives no report');
 });
 
 // WHY: some lines of one reply could show a smaller number first (a reply still being written). The reporter must end on the largest number, not on the sum of the lines.
@@ -106,11 +106,11 @@ test('a reply whose numbers grow from line to line is counted at its largest', (
 test('all worktrees of one repository give one project; a folder with no git gives its own', () => {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'awb-git-')));
   const git = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  const repo = path.join(base, 'tabula-sites');
+  const repo = path.join(base, 'my-app-sites');
   fs.mkdirSync(repo);
   git(repo, 'init', '-q');
   git(repo, '-c', 'user.email=t@example.com', '-c', 'user.name=T', 'commit', '-q', '--allow-empty', '-m', 'start');
-  git(repo, 'worktree', 'add', '-q', path.join(base, 'tabula-sites-buy'));
+  git(repo, 'worktree', 'add', '-q', path.join(base, 'my-app-sites-buy'));
   const plain = path.join(base, 'scratch notes');
   fs.mkdirSync(plain);
 
@@ -131,9 +131,9 @@ test('all worktrees of one repository give one project; a folder with no git giv
     },
   };
   const main = findProject(repo, tools);
-  const worktree = findProject(path.join(base, 'tabula-sites-buy'), tools);
+  const worktree = findProject(path.join(base, 'my-app-sites-buy'), tools);
   const inside = findProject(path.join(repo), tools);
-  assert.equal(main.label, 'tabula-sites');
+  assert.equal(main.label, 'my-app-sites');
   assert.deepEqual(worktree, main, 'the worktree is the same project as its repository');
   assert.deepEqual(inside, main);
 
@@ -168,4 +168,14 @@ test('the codes for the session and the place need the secret that stays on the 
   assert.notEqual(first.session, second.session);
   assert.deepEqual(again, first, 'the same computer gives the same codes each time');
   assert.match(first.source_key, /^[A-Za-z0-9_-]{24}$/);
+});
+
+// WHY: Connor wants the tokens from agents driven away from the desk. If the reporter reads the wrong variable, every cloud or Remote Control session is counted as desk work.
+test('the reporter says where the session runs: cloud, Remote Control, or this computer', () => {
+  assert.equal(surfaceOf({ CLAUDE_CODE_REMOTE: 'true', CLAUDE_CODE_BRIDGE_SESSION_ID: 'x' }), 'cloud');
+  assert.equal(surfaceOf({ CLAUDE_CODE_BRIDGE_SESSION_ID: 'bridge-1' }), 'remote_control');
+  assert.equal(surfaceOf({ CLAUDE_CODE_REMOTE: 'false' }), 'local');
+  assert.equal(surfaceOf({}), 'local');
+  const totals = { m: { input: 1, output: 0, cache_write: 0, cache_read: 0 } };
+  assert.equal(buildReport({ secret: 's', sessionId: 'x', project: findProject('/code/my-app', noTools), totals, surface: 'cloud' }).surface, 'cloud');
 });
